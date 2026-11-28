@@ -9,6 +9,26 @@
         <a href="/new_song" class="button is-primary">+ Nueva Cancion</a>
     </div>
 </div>
+
+
+<form method="get" action="/songs" class="mb-4">
+    <div class="field has-addons">
+        <div class="control is-expanded has-icons-left">
+            <input class="input" type="text" name="q" value="{{ search_query or '' }}" placeholder="Buscar cancion por nombre, album, artista o ID (ej. 1-1 o City Walls)...">
+            <span class="icon is-small is-left"><i class="fas fa-search"></i></span>
+        </div>
+        <div class="control">
+            <button type="submit" class="button is-info">Buscar</button>
+        </div>
+        {% if search_query %}
+        <div class="control">
+            <a href="/songs" class="button is-light">Limpiar</a>
+        </div>
+        {% endif %}
+    </div>
+</form>
+
+
 <p class="subtitle is-6"> Las canciones que tenemos en la base de datos son: {{ songs|length  }}</p>
 <hr>
 {% if songs %}
@@ -77,6 +97,10 @@
         </tbody>
     </table>
 </div>
+
+{% elif search_query%}
+<div class="notification is-warning is-light">No se encontraron canciones para <strong>{{ search_query }}</strong></div>
+
 {% else %}
 <div class="notification is-dark">
     <div class="icon-text">
