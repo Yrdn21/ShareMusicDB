@@ -147,3 +147,24 @@ def delete_album_db(album_id: int):
         _ = album_db.artist
         _ = album_db.songs
         return album_db
+
+
+def restock_album_db(album_id: int, quantity: int = 1):
+    if quantity <= 0:
+        return None
+    with Session(engine) as session:
+        statement = (select(AlbumID).where(AlbumID.album_id == album_id).options(selectinload(AlbumID.artist),selectinload(AlbumID.songs)))
+        album_db = session.exec(statement).first()
+        if not album_id:
+            return None
+
+        album_db.stock += quantity
+        album_db.status = StockStatus.AVAILABLE
+
+        session.add(album_db)
+        session.commit()
+        session.refresh(album_db)
+
+        _ = album_db.artist
+        _ = album_db.songs
+        return album_db
