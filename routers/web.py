@@ -129,3 +129,15 @@ def web_toggle_song_status(song_id: int, reditect_to: Optional[str] = Form(defau
 
     target = reditect_to if reditect_to and reditect_to.startswith("/") else "/songs"
     return RedirectResponse(url=target, status_code=303)
+
+
+@router.post("/albums/{album_id}/restock")
+def web_restock_album(album_id: int, quantity: int = Form(default=1)):
+    if quantity <= 0:
+        raise HTTPException(status_code=400, detail="Quantity must be higher than 0")
+
+    album = operations_db.restock_album_db(album_id, quantity)
+    if not album:
+        raise HTTPException(status_code=404, detail="Album not found")
+
+    return RedirectResponse(url="/history", status_code=303)
