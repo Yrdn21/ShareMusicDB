@@ -9,10 +9,10 @@ Aplicación web y API construida con **FastAPI**, **SQLModel**, **Jinja2** y **B
   - Subida y actualización de imagen con limpieza automática del archivo anterior en disco (`data/image_storage.py`).
   - *Soft delete* mediante `ArtistStatus` (`Activo` / `Inactivo`).
 - **Gestión de Álbumes:**
-  - Creación de álbumes asociados a un artista, selección de género y edición (`Standard`, `Special`, `Deluxe`, `Remaster`, `Live`), compra con descuento de *stock* y vista de historial para álbumes agotados (`Sin stock`)[cite: 1].
+  - Creación de álbumes asociados a un artista, selección de género y edición (`Standard`, `Special`, `Deluxe`, `Remaster`, `Live`), compra con descuento de *stock* y vista de historial para álbumes agotados (`Sin stock`).
   - Búsqueda por nombre o ID.
 - **Gestión de Canciones:**
-  - Registro de canciones vinculadas a un álbum con numeración automática de pista (`album_id-track_number`)[cite: 1].
+  - Registro de canciones vinculadas a un álbum con numeración automática de pista (`album_id-track_number`).
   - Buscador por texto parcial, ID o formato `album_id-track_number`.
   - Edición rápida del nombre desde la tabla y *soft delete* con `SongStatus` (`Disponible` / `Oculta`).
 
