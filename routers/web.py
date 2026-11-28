@@ -57,9 +57,12 @@ async def new_album_form(request: Request):
     )
 
 @router.get("/songs")
-async def list_songs(request: Request):
-    songs = songs_operations_db.show_all_songs()
-    return templates.TemplateResponse(request, "songs.html", {"title": "Songs", "songs": songs})
+async def list_songs(request: Request, q:Optional[str] = Query(default=None)):
+    if q and q.strip():
+        songs = songs_operations_db.search_song_db(q)
+    else:
+        songs = songs_operations_db.show_all_songs()
+    return templates.TemplateResponse(request, "songs.html", {"title": "Canciones registradas", "songs": songs, "search_query": q or "" })
 
 
 
