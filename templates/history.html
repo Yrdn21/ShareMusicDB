@@ -42,6 +42,20 @@
                 <button type="button" class="button is-danger is-fullwidth" disabled>
                     Sin Stock
                 </button>
+
+                <form method="post" action="/albums/{{ album.album_id }}/restock" class="mt-2">
+                    <div class="field has-addons mb-0">
+                        <div class="control" style="width: 4.5 rem;">
+                            <input class="input is-small" type="number" name="quantity" value="1" min="1" required title="Cantidad a reponer">
+                        </div>
+                        <div class="control is-expanded">
+                            <button type="submit" class="button is-small is-fullwidth">
+                                <span class="icon is-small"><i class="fas fa-plus-cirlce"></i></span>
+                                <span>Reponer stock</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
