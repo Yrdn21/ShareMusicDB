@@ -2,6 +2,7 @@ from sqlmodel import Session, select, func
 from sqlalchemy.orm import selectinload
 
 from enums.SongStatus import SongStatus
+from models.artist import ArtistID
 from models.songs import SongID, SongBase
 from models.album import AlbumID
 from .album import engine
@@ -78,3 +79,23 @@ def toggle_song_status_db(song_id: int):
         session.commit()
         session.refresh(song_db)
         return song_db
+
+
+def search_song_db(query: str):
+    cleaned = query.strip()
+    if not cleaned:
+        return show_all_songs()
+
+    with Session(engine) as session:
+        statement = (select(SongID).join(AlbumID, SongID.album_id == AlbumID.album_id, isouter=True).join(ArtistID, AlbumID.artist_id == ArtistID.artist_id, isouter=True).options(selectinload(SongID.album).selectinload(AlbumID.artist)))
+        if cleaned.isdigit():
+            statement = statement.where(SongID.song_id == int(cleaned))
+        elif "-" in cleaned and all(part.isdigit() for part in cleaned.split("-",1)):
+            alb_id, trk_num = map(int, cleaned.split("-",1))
+            statement = statement.where((SongID.album_id == alb_id) & (SongID.track_number == trk_num))
+        else:
+            pattern = f"%{cleaned}%"
+            statement = statement.where(SongID.name.ilike(pattern) | AlbumID.title.ilike(pattern) | ArtistID.name.ilike(pattern))
+
+        statement = statement.order_by(SongID.album_id, SongID.track_number)
+        return session.exec(statement).all()
