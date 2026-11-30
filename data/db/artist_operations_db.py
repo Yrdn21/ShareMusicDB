@@ -68,17 +68,6 @@ def update_artist_db(artist_id: int, update_artist: ArtistBase):
         session.refresh(artist_db)
         return artist_db
 
-def delete_artist_db(artist_id: int):
-    with Session(engine) as session:
-        artist_db = session.get(ArtistID, artist_id)
-        if not artist_db:
-            return None
-        artist_db.status = ArtistStatus.INACTIVE
-        session.add(artist_db)
-        session.commit()
-        session.refresh(artist_db)
-        return artist_db
-
 
 def toggle_artist_status_db(artist_id: int):
     with Session(engine) as session:
