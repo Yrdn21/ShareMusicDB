@@ -1,6 +1,7 @@
 from sqlmodel import Session, select, SQLModel
 from sqlalchemy.orm import selectinload
 
+from enums.ArtistStatus import ArtistStatus
 from enums.StockStatus import StockStatus
 from models.album import AlbumID, AlbumBase, AlbumEditionUpdate
 from models.artist import ArtistID
@@ -10,12 +11,17 @@ from .album import engine
 class OutOfStockError(Exception):
     pass
 
+class InactiveArtistError(Exception):
+    pass
+
 
 def create_album_db(new_album: AlbumBase):
     with Session(engine) as session:
         artist = session.get(ArtistID, new_album.artist_id)
         if not artist:
             return None
+        if artist.status == ArtistStatus.INACTIVE:
+            raise InactiveArtistError("No se puede crear album con el artista inactivo")
 
         album_db = AlbumID.model_validate(new_album)
         album_db.status = StockStatus.AVAILABLE if album_db.stock > 0 else StockStatus.OUT_OF_STOCK
@@ -151,7 +157,7 @@ def delete_album_db(album_id: int):
 
 def restock_album_db(album_id: int, quantity: int = 1):
     if quantity <= 0:
-        return None
+        return ValueError("La cantidad a reponer debe ser mayor a 0")
     with Session(engine) as session:
         statement = (select(AlbumID).where(AlbumID.album_id == album_id).options(selectinload(AlbumID.artist),selectinload(AlbumID.songs)))
         album_db = session.exec(statement).first()

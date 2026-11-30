@@ -6,7 +6,8 @@ from data.image_storage import save_image
 from enums.genre import Genre
 from enums.editions import Edition
 from typing import Optional, List
-from data.db.operations_db import OutOfStockError
+from data.db.operations_db import OutOfStockError, InactiveArtistError
+from datetime import datetime
 
 
 router = APIRouter(prefix="/albums", tags=["Albums"])
@@ -23,6 +24,13 @@ def create_album(
     edition: Edition = Form(Edition.STANDARD),
     cover: Optional[UploadFile] = File(None)
 ):
+    cleaned_title = title.strip()
+    if not cleaned_title:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="El titulo del album no puede estar vacio")
+    max_year = datetime.now().year + 1
+    if release_year < 1900 or release_year > max_year:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"el año de lanzamiento debe estar entre 1900 y {max_year}")
+
     cover_url = save_image(cover, folder="albums") if (cover and cover.filename) else None
     new_album = AlbumBase(
         title=title,
@@ -34,7 +42,11 @@ def create_album(
         edition=edition,
         image_url=cover_url
     )
-    created = operations_db.create_album_db(new_album)
+    try:
+        created = operations_db.create_album_db(new_album)
+    except InactiveArtistError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
     if not created:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Artist ID not found")
     return RedirectResponse(url="/albums", status_code=status.HTTP_303_SEE_OTHER)
