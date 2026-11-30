@@ -122,12 +122,12 @@ def web_rename_song(song_id: int, name: str = Form(...)):
 
 
 @router.post("/song/{song_id}/toggle_status")
-def web_toggle_song_status(song_id: int, reditect_to: Optional[str] = Form(default=None)):
+def web_toggle_song_status(song_id: int, redirect_to: Optional[str] = Form(default=None)):
     song = songs_operations_db.toggle_song_status_db(song_id)
     if not song:
         raise HTTPException(status_code=404, detail="Song not found")
 
-    target = reditect_to if reditect_to and reditect_to.startswith("/") else "/songs"
+    target = redirect_to if redirect_to and redirect_to.startswith("/") else "/songs"
     return RedirectResponse(url=target, status_code=303)
 
 
