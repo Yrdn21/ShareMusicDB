@@ -155,7 +155,7 @@ def restock_album_db(album_id: int, quantity: int = 1):
     with Session(engine) as session:
         statement = (select(AlbumID).where(AlbumID.album_id == album_id).options(selectinload(AlbumID.artist),selectinload(AlbumID.songs)))
         album_db = session.exec(statement).first()
-        if not album_id:
+        if not album_db:
             return None
 
         album_db.stock += quantity
