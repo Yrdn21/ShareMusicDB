@@ -8,16 +8,24 @@ from models.album import AlbumID
 from .album import engine
 
 
+
+class DuplicateSongError(Exception):
+    pass
+
 def create_song_db(new_song: SongBase):
+    cleaned_name = new_song.name.strip()
     with Session(engine) as session:
         album = session.get(AlbumID, new_song.album_id)
         if not album:
             return None
 
-        statement = select(func.max(SongID.track_number)).where(SongID.album_id == new_song.album_id)
-        max_track= session.exec(statement).first() or 0
+        duplicate = session.exec(select(SongID).where((SongID.album_id == new_song.album_id)& (func.lower(SongID.name) == cleaned_name.lower()))).first()
+        if duplicate:
+            raise DuplicateSongError(f"Cancion {duplicate.name} ya existe")
 
-        song_db = SongID(name=new_song.name, album_id=new_song.album_id, track_number= max_track + 1)
+        max_track= session.exec(select(func.max(SongID.track_number)).where(SongID.album_id == new_song.album_id)).first() or 0
+
+        song_db = SongID(name=cleaned_name, album_id=new_song.album_id, track_number= max_track + 1)
         session.add(song_db)
         session.commit()
         session.refresh(song_db)

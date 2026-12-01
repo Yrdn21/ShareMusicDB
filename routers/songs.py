@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, status, Form
 from fastapi.responses import RedirectResponse
 from models.songs import SongBase, SongID
 from data.db import songs_operations_db as ops
+from data.db.songs_operations_db import DuplicateSongError
 
 
 router = APIRouter(prefix="/songs", tags=["Songs"])
@@ -10,9 +11,14 @@ router = APIRouter(prefix="/songs", tags=["Songs"])
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=SongID, response_description="The song has been created")
 def create_song(name: str=Form(...), album_id: int=Form(...)):
     new_song = SongBase(name=name, album_id=album_id)
-    create_song = ops.create_song_db(new_song)
+    try:
+        create_song = ops.create_song_db(new_song)
+    except DuplicateSongError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+
     if not create_song:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Album not found")
+
     return RedirectResponse(url="/songs", status_code=status.HTTP_303_SEE_OTHER)
 
 
