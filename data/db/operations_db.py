@@ -1,4 +1,4 @@
-from sqlmodel import Session, select, SQLModel
+from sqlmodel import Session, select, SQLModel, func
 from sqlalchemy.orm import selectinload
 
 from enums.ArtistStatus import ArtistStatus
@@ -14,8 +14,12 @@ class OutOfStockError(Exception):
 class InactiveArtistError(Exception):
     pass
 
+class DuplicateAlbumError(Exception):
+    pass
+
 
 def create_album_db(new_album: AlbumBase):
+    cleaned_title = new_album.title.strip()
     with Session(engine) as session:
         artist = session.get(ArtistID, new_album.artist_id)
         if not artist:
@@ -23,7 +27,12 @@ def create_album_db(new_album: AlbumBase):
         if artist.status == ArtistStatus.INACTIVE:
             raise InactiveArtistError("No se puede crear album con el artista inactivo")
 
+        existing = session.exec(select(AlbumID).where((AlbumID.artist_id == new_album.artist_id)& (func.lower(AlbumID.title) == cleaned_title.lower()))).first()
+        if existing:
+            raise DuplicateAlbumError(f"Ya existe un album con el titulo: {cleaned_title}")
+
         album_db = AlbumID.model_validate(new_album)
+        album_db.title = cleaned_title
         album_db.status = StockStatus.AVAILABLE if album_db.stock > 0 else StockStatus.OUT_OF_STOCK
         session.add(album_db)
         session.commit()

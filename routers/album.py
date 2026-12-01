@@ -2,11 +2,11 @@ from fastapi import APIRouter, status, HTTPException, UploadFile, File, Form, Qu
 from fastapi.responses import RedirectResponse
 from models.album import AlbumBase, AlbumRead, AlbumEditionUpdate
 from data.db import operations_db
-from data.image_storage import save_image
+from data.image_storage import save_image, delete_image
 from enums.genre import Genre
 from enums.editions import Edition
 from typing import Optional, List
-from data.db.operations_db import OutOfStockError, InactiveArtistError
+from data.db.operations_db import OutOfStockError, InactiveArtistError, DuplicateAlbumError
 from datetime import datetime
 
 
@@ -14,16 +14,7 @@ router = APIRouter(prefix="/albums", tags=["Albums"])
 
 
 @router.post("/", status_code=status.HTTP_303_SEE_OTHER, response_class=RedirectResponse)
-def create_album(
-    title: str = Form(...),
-    artist_id: int = Form(...),
-    genre: Genre = Form(...),
-    release_year: int = Form(...),
-    price: float = Form(...),
-    stock: int = Form(...),
-    edition: Edition = Form(Edition.STANDARD),
-    cover: Optional[UploadFile] = File(None)
-):
+def create_album(title: str = Form(...), artist_id: int = Form(...), genre: Genre = Form(...), release_year: int = Form(...), price: float = Form(...), stock: int = Form(...), edition: Edition = Form(Edition.STANDARD), cover: Optional[UploadFile] = File(None)):
     cleaned_title = title.strip()
     if not cleaned_title:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="El titulo del album no puede estar vacio")
@@ -32,20 +23,15 @@ def create_album(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"el año de lanzamiento debe estar entre 1900 y {max_year}")
 
     cover_url = save_image(cover, folder="albums") if (cover and cover.filename) else None
-    new_album = AlbumBase(
-        title=title,
-        artist_id=artist_id,
-        genre=genre,
-        release_year=release_year,
-        price=price,
-        stock=stock,
-        edition=edition,
-        image_url=cover_url
-    )
+    new_album = AlbumBase(title=title, artist_id=artist_id, genre=genre, release_year=release_year, price=price, stock=stock, edition=edition, image_url=cover_url)
     try:
         created = operations_db.create_album_db(new_album)
     except InactiveArtistError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    except DuplicateAlbumError as exc:
+        if cover_url:
+            delete_image(cover_url)
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
 
     if not created:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Artist ID not found")
