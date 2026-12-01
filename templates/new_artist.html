@@ -2,7 +2,12 @@
 
 {% block content %}
 <h1 class="title">Nuevo Artista</h1>
-
+{% if error %}
+<div class="notification is-danger is-light">
+  <button type="button" class="delete" onclick="this.parentElement.remove()"></button>
+  {{ error }}
+</div>
+{% endif %}
 <form method="post" action="/artist/" enctype="multipart/form-data">
   <div class="field">
     <label class="label">Artist Name</label>
