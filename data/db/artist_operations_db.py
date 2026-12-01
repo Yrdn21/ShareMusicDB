@@ -1,13 +1,22 @@
-from sqlmodel import Session, select
+from sqlmodel import Session, select, func
 from models.artist import ArtistID, ArtistBase
 from .album import engine
 from enums.ArtistStatus import ArtistStatus
 from data.image_storage import delete_image
 
 
+class DuplicateArtistError(Exception):
+    pass
+
 def create_artist_db(new_artist: ArtistBase):
+    cleaned_name = new_artist.name.strip()
     with Session(engine) as session:
+        existing = session.exec(select(ArtistID).where(func.lower(ArtistID.name) == cleaned_name.lower())).first()
+        if existing:
+            raise DuplicateArtistError(f"Ya existe un artista con ese nombre: {cleaned_name}")
+
         artist_db = ArtistID.model_validate(new_artist)
+        artist_db.name = cleaned_name
         artist_db.status = ArtistStatus.ACTIVE
         session.add(artist_db)
         session.commit()

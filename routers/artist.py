@@ -4,20 +4,24 @@ from models.artist import ArtistID, ArtistBase
 from data.db import artist_operations_db as ops
 from data.image_storage import save_image, delete_image
 from fastapi.responses import RedirectResponse
+from data.db.artist_operations_db import DuplicateArtistError
 
 
 router = APIRouter(prefix="/artist", tags=["Artist"])
 
 
 @router.post("/", status_code=status.HTTP_303_SEE_OTHER, response_class=RedirectResponse)
-def create_artist(
-    name: str = Form(...),
-    country: str = Form("Desconocido"),
-    image: Optional[UploadFile] = File(None)
-):
+def create_artist(name: str = Form(...), country: str = Form("Desconocido"), image: Optional[UploadFile] = File(None)):
     image_url = save_image(image, folder="artists") if (image and image.filename) else None
     artist_data = ArtistBase(name=name, country=country, image_url=image_url)
-    ops.create_artist_db(artist_data)
+
+    try:
+        ops.create_artist_db(artist_data)
+    except DuplicateArtistError as exc:
+        if image_url:
+            delete_image(image_url)
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+
     return RedirectResponse(url="/artists", status_code=status.HTTP_303_SEE_OTHER)
 
 
