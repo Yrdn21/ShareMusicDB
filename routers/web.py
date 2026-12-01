@@ -7,6 +7,7 @@ from enums.genre import Genre
 from enums.editions import Edition
 from models.album import AlbumEditionUpdate
 from data.image_storage import save_image
+from data.db import stats_db
 
 router = APIRouter(include_in_schema=False)
 
@@ -70,6 +71,13 @@ async def list_songs(request: Request, q:Optional[str] = Query(default=None)):
 async def new_song_form(request: Request):
     albums = operations_db.show_all_albums_db()
     return templates.TemplateResponse(request, "new_song.html", {"title": "Nuevo Song", "albums": albums})
+
+
+
+@router.get("/dashboard")
+def view_dashboard(request: Request):
+    stats = stats_db.get_dashboard_stats()
+    return templates.TemplateResponse(request, "dashboard.html", { "title": "Dashboard y Reportes", "stats": stats,},)
 
 
 @router.get("/albums/{album_id}/songs")

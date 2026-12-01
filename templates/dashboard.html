@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="level mb-4">
+  <div class="level-left">
+    <div>
+      <h1 class="title mb-1">Dashboard y Reportes</h1>
+      <p class="subtitle is-6">Resumen estadístico de artistas, álbumes y canciones en ShareMusic</p>
+    </div>
+  </div>
+  <div class="level-right">
+    <a href="/" class="button is-light">Volver al inicio</a>
+  </div>
+</div>
+
+<!-- Tarjetas de resumen -->
+<div class="columns is-multiline mb-4">
+  <div class="column is-3">
+    <div class="box has-text-centered">
+      <p class="heading">Artistas</p>
+      <p class="title is-3">{{ stats.total_artists }}</p>
+      <p class="is-size-7 has-text-grey">
+        Activos: <strong>{{ stats.active_artists }}</strong> · Inactivos: <strong>{{ stats.inactive_artists }}</strong>
+      </p>
+    </div>
+  </div>
+  <div class="column is-3">
+    <div class="box has-text-centered">
+      <p class="heading">Álbumes</p>
+      <p class="title is-3">{{ stats.total_albums }}</p>
+      <p class="is-size-7 has-text-grey">
+        Con stock: <strong>{{ stats.in_stock_albums }}</strong> · Sin stock: <strong>{{ stats.out_of_stock_albums }}</strong>
+      </p>
+    </div>
+  </div>
+  <div class="column is-3">
+    <div class="box has-text-centered">
+      <p class="heading">Canciones</p>
+      <p class="title is-3">{{ stats.total_songs }}</p>
+      <p class="is-size-7 has-text-grey">
+        Disponibles: <strong>{{ stats.available_songs }}</strong> · Ocultas: <strong>{{ stats.hidden_songs }}</strong>
+      </p>
+    </div>
+  </div>
+  <div class="column is-3">
+    <div class="box has-text-centered">
+      <p class="heading">Inventario</p>
+      <p class="title is-3">${{ stats.inventory_value }}</p>
+      <p class="is-size-7 has-text-grey">
+        Unidades totales: <strong>{{ stats.total_units }}</strong>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Gráficas -->
+<div class="columns is-multiline">
+  <div class="column is-7">
+    <div class="box">
+      <h2 class="title is-5">Álbumes por Género</h2>
+      <canvas id="genreChart" height="160"></canvas>
+    </div>
+  </div>
+  <div class="column is-5">
+    <div class="box">
+      <h2 class="title is-5">Estado de Álbumes y Canciones</h2>
+      <canvas id="statusChart" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const genreCtx = document.getElementById('genreChart').getContext('2d');
+  new Chart(genreCtx, {
+    type: 'bar',
+    data: {
+      labels: {{ stats.genre_labels | tojson }},
+      datasets: [{
+        label: 'Cantidad de álbumes',
+        data: {{ stats.genre_values | tojson }},
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+
+  const statusCtx = document.getElementById('statusChart').getContext('2d');
+  new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+      labels: [
+        'Álbumes con stock',
+        'Álbumes sin stock',
+        'Canciones disponibles',
+        'Canciones ocultas'
+      ],
+      datasets: [{
+        data: [
+          {{ stats.in_stock_albums }},
+          {{ stats.out_of_stock_albums }},
+          {{ stats.available_songs }},
+          {{ stats.hidden_songs }}
+        ],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true
+    }
+  });
+</script>
+{% endblock %}
