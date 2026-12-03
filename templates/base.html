@@ -20,17 +20,41 @@
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             const burgers = document.querySelectorAll(".navbar-burger");
+            const menu = document.getElementById("navbarBasicExample");
+
             burgers.forEach((burger) => {
                 burger.addEventListener("click", () => {
                     const targetId = burger.dataset.target;
-                    const target = targetId ? document.getElementById(targetId) : document.querySelector(".navbar-menu");
+                    const target = targetId ? document.getElementById(targetId) : menu;
                     burger.classList.toggle("is-active");
                     if (target) {
                         target.classList.toggle("is-active");
                     }
                 });
             });
+
+            const dropdownLinks = document.querySelectorAll(".navbar-item.has-dropdown > .navbar-link");
+            dropdownLinks.forEach((link) => {
+                link.addEventListener("click", (e) => {
+                    const parent = link.closest(".navbar-item.has-dropdown");
+                    if (parent && window.innerWidth < 1024) {
+                        e.preventDefault();
+                        parent.classList.toggle("is-active");
+                    }
+                });
+            });
+
+            const navLinks = document.querySelectorAll("#navbarBasicExample a.navbar-item");
+            navLinks.forEach((item) => {
+                item.addEventListener("click", () => {
+                    if (window.innerWidth < 1024 && menu) {
+                        menu.classList.remove("is-active");
+                        burgers.forEach((burger) => burger.classList.remove("is-active"));
+                    }
+                });
+            });
         });
     </script>
 </body>
+</html>
 </html>
