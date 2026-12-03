@@ -31,7 +31,7 @@ ShareMusic/
 ├── main.py              # Punto de entrada de la aplicación FastAPI
 ├── templating.py        # Configuración de Jinja2Templates
 └── requirements.txt     # Dependencias del proyecto
-
+```
 
 ```mermaid
 classDiagram
