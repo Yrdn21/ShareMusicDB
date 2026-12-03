@@ -31,3 +31,81 @@ ShareMusic/
 ├── main.py              # Punto de entrada de la aplicación FastAPI
 ├── templating.py        # Configuración de Jinja2Templates
 └── requirements.txt     # Dependencias del proyecto
+
+
+```mermaid
+classDiagram
+    direction TB
+
+    class ArtistStatus {
+        <<enumeration>>
+        ACTIVE = "Activo"
+        INACTIVE = "Inactivo"
+    }
+
+    class StockStatus {
+        <<enumeration>>
+        AVAILABLE = "Stock Disponible"
+        OUT_OF_STOCK = "Sin stock"
+    }
+
+    class SongStatus {
+        <<enumeration>>
+        ACTIVE = "Disponible"
+        INACTIVE = "Oculta"
+    }
+
+    class ArtistBase {
+        +str name
+        +str country
+        +Optional~str~ image_url
+        +ArtistStatus status
+    }
+
+    class ArtistID {
+        +Optional~int~ artist_id
+        +List~AlbumID~ albums
+    }
+
+    class AlbumBase {
+        +str title
+        +int artist_id
+        +float price
+        +int stock
+        +StockStatus status
+    }
+
+    class AlbumID {
+        +Optional~int~ album_id
+        +ArtistID artist
+        +List~SongID~ songs
+    }
+
+    class AlbumEditionUpdate {
+        +str edition
+    }
+
+    class SongBase {
+        +str name
+        +int album_id
+        +SongStatus status
+    }
+
+    class SongID {
+        +Optional~int~ song_id
+        +int track_number
+        +AlbumID album
+        +album_track_id() str
+    }
+
+    ArtistBase <|-- ArtistID
+    AlbumBase <|-- AlbumID
+    SongBase <|-- SongID
+
+    ArtistID --> ArtistStatus : has status
+    AlbumID --> StockStatus : has status
+    SongID --> SongStatus : has status
+
+    ArtistID "1" --> "0..*" AlbumID : albums (artist)
+    AlbumID "1" --> "0..*" SongID : songs (album)
+```
