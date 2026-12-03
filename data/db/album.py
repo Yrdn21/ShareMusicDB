@@ -7,18 +7,18 @@ load_dotenv()
 database_url = (os.getenv("DATABASE_URL") or "").strip()
 
 if not database_url:
-    # Fallback local/temporal si no está definida DATABASE_URL
     database_url = "sqlite:////tmp/album.db"
 elif database_url.startswith("postgres://"):
-    # Normaliza postgres:// a postgresql:// por compatibilidad con SQLAlchemy
-    database_url = database_url.replace("postgres://", "postgresql://", 1)
+    database_url = database_url.replace("postgres://", "postgresql+psycopg2://", 1)
+elif database_url.startswith("postgresql://") and not database_url.startswith("postgresql+"):
+    database_url = database_url.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 connect_args = {}
 pool_pre_ping = False
 
 if database_url.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
-elif database_url.startswith("postgresql://"):
+elif database_url.startswith("postgresql+psycopg2://"):
     if "sslmode=" not in database_url:
         sep = "&" if "?" in database_url else "?"
         database_url = f"{database_url}{sep}sslmode=require"
