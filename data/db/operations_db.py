@@ -8,6 +8,7 @@ from models.artist import ArtistID
 from .album import engine
 
 
+
 class OutOfStockError(Exception):
     pass
 

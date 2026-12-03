@@ -9,6 +9,7 @@ from models.album import AlbumEditionUpdate
 from data.image_storage import save_image
 from data.db import stats_db
 
+
 router = APIRouter(include_in_schema=False)
 
 @router.get("/")
